@@ -1,0 +1,21 @@
+{
+  "name": "Tajemství kouzelné mýtiny – Vyjmenovaná slova po M",
+  "short_name": "Mýtina – Po M",
+  "description": "Procvičování vyjmenovaných a příbuzných slov po M.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#183424",
+  "theme_color": "#183424",
+  "icons": [
+    {
+      "src": "images/myval-pruvodce.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "images/myval-pruvodce.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

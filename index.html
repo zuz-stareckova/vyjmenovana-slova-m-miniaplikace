@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tajemství kouzelné mýtiny – Vyjmenovaná slova po M</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;700;800;900&family=Rubik:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="#183424" />
+    <link rel="apple-touch-icon" href="images/myval-pruvodce.jpg" />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .set-selector {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        max-width: 840px;
+        margin: 0 auto 14px auto;
+      }
+      .set-btn {
+        background: rgba(24, 52, 36, 0.88);
+        color: #f0fdf4;
+        border: 1.5px solid rgba(149, 213, 178, 0.55);
+        border-radius: 50px;
+        padding: 5px 12px;
+        font-size: 0.84rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .set-btn:hover {
+        background: rgba(45, 106, 79, 0.9);
+        color: #fff;
+      }
+      .set-btn.active {
+        background: linear-gradient(135deg, #fbbf24, #d97706);
+        color: #1b4332;
+        border-color: #fff;
+        transform: scale(1.05);
+      }
+      .set-btn.completed::after {
+        content: " ✓";
+        color: #4ade80;
+        font-weight: 900;
+      }
+      .set-btn.active.completed::after {
+        color: #14532d;
+      }
+      .set-btn-random {
+        border-color: #38bdf8;
+      }
+      .three-chests-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+        margin-bottom: 12px;
+      }
+      @media (max-width: 680px) {
+        .three-chests-row {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HORNÍ LIŠTA -->
+    <header id="top-bar" class="top-bar hidden">
+      <div class="top-left">
+        <span class="game-title">
+          <img
+            src="images/myval-pruvodce.jpg"
+            alt="Mýval Míša"
+            class="title-icon"
+          />
+          Kouzelná mýtina – Po M
+        </span>
+        <button
+          id="btn-back-map"
+          class="btn-wood btn-small invisible-slot"
+          onclick="showMap()"
+        >
+          🗺️ Mapa mýtiny
+        </button>
+      </div>
+
+      <div class="code-lock-bar" title="Nasbírané hvězdičky za splněné sady">
+        <span class="lock-title">⭐ Splněno:</span>
+        <span
+          class="code-digit unlocked"
+          id="stars-count"
+          style="width: auto; padding: 0 12px"
+          >0 / 45</span
+        >
+      </div>
+
+      <div class="top-actions">
+        <button
+          class="btn-wood btn-small"
+          onclick="
+            alert(
+              'Chceš hrát i bez internetu (třeba v autě)?\n\n• iPad / iPhone (Safari): Klepni na ikonu Sdílet [↑] a zvol Přidat na plochu.\n• Android (Chrome): Klepni na tři tečky ⋮ vpravo nahoře a zvol Přidat na plochu.\n\nPo prvním přihlášení už hra poběží i bez připojení!',
+            )
+          "
+          title="Návod pro přidání na plochu a hraní offline"
+        >
+          📲 Offline
+        </button>
+        <button
+          class="btn-wood btn-small"
+          onclick="finishTrainer()"
+          title="Zobrazit diplom a přehled chyb"
+        >
+          🏆 Diplom
+        </button>
+        <button
+          id="btn-sound"
+          class="btn-wood btn-small"
+          onclick="toggleSound()"
+          title="Zapnout/vypnout zvuky"
+        >
+          🔇 Ztlumeno
+        </button>
+      </div>
+    </header>
+
+    <!-- 0. PŘIHLAŠOVACÍ OBRAZOVKA (MAX. 3 ZAŘÍZENÍ + OFFLINE) -->
+    <section id="screen-login" class="screen intro-hero">
+      <div class="intro-overlay"></div>
+      <div class="intro-card">
+        <img
+          src="images/myval-pruvodce.jpg"
+          alt="Mýval Míša"
+          class="intro-avatar"
+        />
+        <span class="intro-badge"
+          >Domácí aplikace • 45 sad + nekonečný trénink</span
+        >
+        <h1>Tajemství kouzelné mýtiny<br />Vyjmenovaná slova po M</h1>
+        <p class="intro-story">
+          Pomoz mývalu Míšovi procvičit všechna vyjmenovaná a příbuzná slova po
+          <strong>M</strong>!
+        </p>
+        <div class="intro-form">
+          <label for="player-name">Jméno hráče (nepovinné):</label>
+          <input
+            type="text"
+            id="player-name"
+            placeholder="Např. Anička"
+            maxlength="25"
+          />
+          <label for="access-code">Přístupový kód (pro až 3 zařízení):</label>
+          <input type="text" id="access-code" placeholder="Např. M-X7K9P" />
+          <div id="login-error" class="login-error hidden"></div>
+          <button
+            id="btn-start"
+            class="btn-primary btn-large"
+            onclick="verifyAndStartGame()"
+          >
+            Spustit hru 🌲
+          </button>
+          <button
+            type="button"
+            class="btn-wood"
+            style="font-size: 0.85rem; margin-top: 4px"
+            onclick="
+              alert(
+                'Chceš hrát i bez internetu (třeba v autě)?\n\n• iPad / iPhone (Safari): Klepni na ikonu Sdílet [↑] a zvol Přidat na plochu.\n• Android (Chrome): Klepni na tři tečky ⋮ vpravo nahoře a zvol Přidat na plochu.\n\nPo prvním přihlášení už hra poběží i bez připojení!',
+              )
+            "
+          >
+            📲 Jak hrát offline?
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. HLAVNÍ MAPA MÝTINY -->
+    <section id="screen-map" class="screen hidden">
+      <div class="map-wrapper">
+        <img
+          src="images/mapa-mytiny.jpg"
+          alt="Mapa kouzelné lesní mýtiny"
+          class="map-bg"
+        />
+
+        <button
+          class="map-pin"
+          id="pin-1"
+          style="top: 68%; left: 17%"
+          onclick="openStation(1)"
+        >
+          <div class="pin-circle">
+            <img
+              src="images/ikona-1.png"
+              alt="Mýtná brána"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="pin-fallback">🏞️</span>
+          </div>
+          <span class="pin-label" id="label-1">1. Mýtná brána (0/10)</span>
+        </button>
+
+        <button
+          class="map-pin"
+          id="pin-2"
+          style="top: 75%; left: 82%"
+          onclick="openStation(2)"
+        >
+          <div class="pin-circle">
+            <img
+              src="images/ikona-2.png"
+              alt="Mývalova komůrka"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="pin-fallback">🧰</span>
+          </div>
+          <span class="pin-label" id="label-2">2. Truhličky (0/5)</span>
+        </button>
+
+        <button
+          class="map-pin"
+          id="pin-3"
+          style="top: 67%; left: 50%"
+          onclick="openStation(3)"
+        >
+          <div class="pin-circle">
+            <img
+              src="images/ikona-3.png"
+              alt="Stezka přes mýtinu"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="pin-fallback">🪨</span>
+          </div>
+          <span class="pin-label" id="label-3">3. Stezka (0/10)</span>
+        </button>
+
+        <button
+          class="map-pin"
+          id="pin-4"
+          style="top: 43%; left: 45%"
+          onclick="openStation(4)"
+        >
+          <div class="pin-circle">
+            <img
+              src="images/ikona-4.png"
+              alt="Zápisník strážce"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="pin-fallback">🔍</span>
+          </div>
+          <span class="pin-label" id="label-4">4. Zápisník (0/10)</span>
+        </button>
+
+        <button
+          class="map-pin"
+          id="pin-5"
+          style="top: 34%; left: 16%"
+          onclick="openStation(5)"
+        >
+          <div class="pin-circle">
+            <img
+              src="images/ikona-5.png"
+              alt="Lesní váha"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="pin-fallback">⚖️</span>
+          </div>
+          <span class="pin-label" id="label-5">5. Váha u pařezu (0/10)</span>
+        </button>
+
+        <button
+          class="map-pin chest-pin ready"
+          id="pin-chest"
+          style="top: 35%; left: 81%"
+          onclick="finishTrainer()"
+        >
+          <div class="pin-circle chest-circle">
+            <img
+              src="images/ikona-6.png"
+              alt="Diplom a výsledky"
+              onerror="
+                this.style.display = 'none';
+                this.nextElementSibling.style.display = 'block';
+              "
+            />
+            <span class="pin-fallback">🏆</span>
+          </div>
+          <span class="pin-label" id="chest-label">🏆 Diplom a přehled</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 2. OBRAZOVKA STANOVIŠŤ -->
+    <section id="screen-station" class="screen hidden">
+      <div id="station-bg" class="station-bg"></div>
+      <div class="station-container">
+        <div class="station-header">
+          <h2 id="station-title">Název stanoviště</h2>
+          <p id="station-desc" class="station-desc">Zadání úkolu</p>
+        </div>
+        <!-- LIŠTA PRO VÝBĚR SADY -->
+        <div id="set-selector" class="set-selector"></div>
+        <div id="station-body" class="station-body"></div>
+        <div id="station-feedback" class="feedback-box hidden"></div>
+      </div>
+    </section>
+
+    <!-- SPOLEČNÝ PRŮVODCE MÝVAL MÍŠA -->
+    <div id="guide-widget" class="map-guide-widget hidden">
+      <div id="guide-bubble" class="guide-bubble hidden">
+        <button
+          class="bubble-close"
+          onclick="toggleGuideHint()"
+          aria-label="Zavřít"
+        >
+          ×
+        </button>
+        <strong>Mýval Míša:</strong>
+        <p id="guide-hint">
+          Vyber si libovolnou minihru na mapě mýtiny a splň všechny sady!
+        </p>
+      </div>
+      <button
+        class="guide-avatar-btn"
+        onclick="toggleGuideHint()"
+        title="Klikni pro radu mývala Míši"
+      >
+        <img src="images/myval-pruvodce.jpg" alt="Mýval Míša" />
+      </button>
+    </div>
+
+    <!-- 3. VÍTĚZNÝ DIPLOM A PŘEHLED PRO RODIČE -->
+    <section id="screen-victory" class="screen intro-hero hidden">
+      <div class="intro-overlay"></div>
+      <div class="diploma-card">
+        <div class="diploma-seal">🏆</div>
+        <h2>Přehled tréninku na mýtině</h2>
+        <p class="diploma-subtitle">Vyjmenovaná slova po M – domácí aplikace</p>
+        <div id="diploma-stats" class="diploma-stats"></div>
+        <div
+          id="diploma-mistakes-box"
+          style="
+            background: #fef2f2;
+            border: 1.5px solid #fca5a5;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            text-align: left;
+            font-size: 0.92rem;
+            color: #7f1d1d;
+          "
+        ></div>
+        <div
+          class="no-print"
+          style="
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+          "
+        >
+          <button class="btn-wood" onclick="window.print()">
+            🖨️ Vytisknout přehled
+          </button>
+          <button class="btn-primary" onclick="backToTrainerMap()">
+            Zpět na mapu ⭐
+          </button>
+          <button class="btn-wood" onclick="resetProgress()">
+            🗑️ Smazat postup
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <script src="game.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+    </script>
+  </body>
+</html>
