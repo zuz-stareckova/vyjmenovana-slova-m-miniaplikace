@@ -2146,7 +2146,9 @@ function renderScale(container, setNum) {
       document.getElementById("station-feedback").classList.add("hidden");
       playSuccess();
       draw();
-      if (idx === riddles.length - 1) completeSet(5, setNum);
+      if (idx === riddles.length - 1) {
+        completeSet(5, setNum);
+      }
     } else {
       tiltAngle = 11;
       recordMistake(`Váha: zvolil „${opt.text}“`);
@@ -2157,18 +2159,22 @@ function renderScale(container, setNum) {
   }
 
   function nextRiddle() {
-    idx++;
-    balanced = false;
-    tiltAngle = -12;
-    pickedWord = "???";
-    lastExplanation = "";
-    document.getElementById("station-feedback").classList.add("hidden");
-    draw();
+    if (idx < riddles.length - 1) {
+      idx++;
+      balanced = false;
+      tiltAngle = -12;
+      pickedWord = "???";
+      lastExplanation = "";
+      document.getElementById("station-feedback").classList.add("hidden");
+      draw();
+    }
   }
 
   function draw() {
     const r = riddles[idx];
-    state.currentHint = `Nápověda: ${r.options.find((o) => o.ok).explain}`;
+    const correctOpt = r.options.find((o) => o.ok);
+    state.currentHint = correctOpt ? `Nápověda: ${correctOpt.explain}` : "";
+
     container.innerHTML = `
       <div class="scale-arena">
         <div class="scale-riddle-card">
@@ -2180,18 +2186,37 @@ function renderScale(container, setNum) {
           balanced
             ? `<div class="scale-answer-panel">
                 <div class="scale-answer-msg">✅ ${lastExplanation}</div>
-                ${idx < riddles.length - 1 ? `<button class="btn-primary" onclick="window._scaleNext()">Další hádanka (${idx + 2}/${riddles.length}) ➡</button>` : ""}
+                ${
+                  idx < riddles.length - 1
+                    ? `<button id="btn-scale-next" class="btn-primary">Další hádanka (${idx + 2}/${riddles.length}) ➡</button>`
+                    : ""
+                }
               </div>`
             : `<div class="scale-sacks-row">
-                ${r.options.map((o, i) => `<button class="flour-sack-btn" onclick="window._scalePick(${i})"><span class="sack-icon">🌰</span><span>${o.text}</span></button>`).join("")}
+                ${r.options
+                  .map(
+                    (o, i) =>
+                      `<button class="flour-sack-btn" data-opt="${i}"><span class="sack-icon">🌰</span><span>${o.text}</span></button>`,
+                  )
+                  .join("")}
               </div>`
         }
       </div>
     `;
+
+    // Napojení událostí přímo na prvky (spolehlivější než window._...)
+    const nextBtn = container.querySelector("#btn-scale-next");
+    if (nextBtn) {
+      nextBtn.addEventListener("click", nextRiddle);
+    }
+
+    container.querySelectorAll(".flour-sack-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pickSack(Number(btn.dataset.opt));
+      });
+    });
   }
 
-  window._scalePick = pickSack;
-  window._scaleNext = nextRiddle;
   draw();
 }
 

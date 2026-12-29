@@ -1306,65 +1306,25 @@ h3 {
   }
 }
 
-/* === ODSTRANĚNÍ SCROLLOVACÍ LIŠTY VE STANOVIŠTÍCH === */
-html,
-body {
-  height: 100vh;
-  overflow: hidden; /* Zakáže hlavní posuvník stránky */
-}
-
-/* Obrazovka stanoviště vyplní přesně prostor pod horní lištou */
-#screen-station,
-.station-screen,
-.station-container {
-  height: calc(100vh - 64px); /* Výška okna minus horní lišta */
-  max-height: calc(100vh - 64px);
-  overflow: hidden !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 10px 20px !important;
-  box-sizing: border-box;
-}
-
-/* Vnitřní karta úkolu se pružně smrskne, pokud je nižší monitor */
-.station-card,
-.task-card,
-.game-box {
-  max-height: 100%;
-  overflow-y: auto; /* Pojistka jen pro extrémně malé displeje (mobil) */
-  padding: 14px 20px !important;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* Zmenšení horní ilustrace stanoviště, aby netlačila tlačítka dolů */
-.station-card img,
-.station-banner,
-.station-illustration {
-  max-height: 150px;
-  width: auto;
-  object-fit: contain;
-  margin: 0 auto;
-}
-
-/* Kompaktnější rozestupy u textu úkolu a tlačítek */
-.station-card h2 {
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
-  margin: 4px 0;
-}
-
-.station-card p,
-.task-sentence {
-  font-size: clamp(1rem, 1.6vw, 1.2rem);
-  margin: 4px 0;
-}
-
 #chest-label {
   position: relative;
-  top: -42px; /* záporné číslo ho přitáhne nahoru, kladné dolů */
-  left: -40px; /* kdyby byl i do boku, dejte např. -10px nebo 10px */
+  top: -42px;
+  left: -40px;
+}
+
+/* === POVOLENÍ POSOUVÁNÍ (SCROLLU) PŘI MENŠÍ OBRAZOVCE === */
+html,
+body {
+  height: auto !important;
+  min-height: 100vh !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+}
+
+#screen-station,
+.station-container {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 40px !important;
 }
