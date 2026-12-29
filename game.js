@@ -1,6 +1,6 @@
 /* === NASTAVENÍ PRODEJNÍ APLIKACE (PO M) === */
 const SHEETS_API_URL =
-  "https://script.google.com/macros/s/AKfycbyoi5wTk2OC0wmaDd1dJjSmJ_EDgDicRfefC_EvpMjQHoWHR17iHucRhf4w9XJIwcoP/exec";
+  "https://script.google.com/macros/s/AKfycbzoZSU8q84qkse70-9vzcPVWQnCVnGuJPtTL7Jls0nsx5fhD5Fvx42KOL_i5gYiViGO/exec";
 const STORAGE_PREFIX = "mytina_m_pro_"; // odděleno od L, B i školní verze
 
 /* === STAV APLIKACE === */
